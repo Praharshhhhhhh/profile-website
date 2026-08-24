@@ -3,11 +3,11 @@ import { Calendar, MapPin } from 'lucide-react';
 
 const experiences = [
   {
-    role: "12th Grade Science",
-    company: "Ryan International School",
+    role: "Python Developer Intern",
+    company: "Celestial Infosoft",
     location: "Surat",
-    period: "2023 - 2024",
-    description: "Completed higher secondary education focusing on Mathematics, Physics, and Chemistry basics forming a strong foundation for Engineering.",
+    period: "June 2026 - July 2026",
+    description: "Developed and optimized Python-based applications, collaborated on backend engineering tasks, and gained hands-on experience in software development workflows.",
   },
   {
     role: "B.Tech in Computer Science",
@@ -15,6 +15,13 @@ const experiences = [
     location: "Chennai Campus",
     period: "2024 - 2028",
     description: "Pursuing Bachelor's degree with a focus on core CS fundamentals, data structures, algorithms, and active participation in technical clubs.",
+  },
+  {
+    role: "12th Grade Science",
+    company: "Ryan International School",
+    location: "Surat",
+    period: "2023 - 2024",
+    description: "Completed higher secondary education focusing on Mathematics, Physics, and Chemistry basics forming a strong foundation for Engineering.",
   }
 ];
 

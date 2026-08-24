@@ -16,6 +16,8 @@ interface Project {
   image: string;
   demoUrl: string;
   sourceUrl: string;
+  features?: string[];
+  architecture?: string[];
 }
 
 interface Colors {
@@ -60,6 +62,7 @@ export const CircularProjects = ({
   const [hoverPrev, setHoverPrev] = useState(false);
   const [hoverNext, setHoverNext] = useState(false);
   const [containerWidth, setContainerWidth] = useState(1200);
+  const [showDetails, setShowDetails] = useState(false);
 
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const autoplayIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -108,10 +111,12 @@ export const CircularProjects = ({
   // Navigation handlers
   const handleNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % projectsLength);
+    setShowDetails(false);
     if (autoplayIntervalRef.current) clearInterval(autoplayIntervalRef.current);
   }, [projectsLength]);
   const handlePrev = useCallback(() => {
     setActiveIndex((prev) => (prev - 1 + projectsLength) % projectsLength);
+    setShowDetails(false);
     if (autoplayIntervalRef.current) clearInterval(autoplayIntervalRef.current);
   }, [projectsLength]);
 
@@ -184,6 +189,7 @@ export const CircularProjects = ({
                 src={project.image}
                 alt={project.title}
                 className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             </div>
@@ -249,23 +255,77 @@ export const CircularProjects = ({
                 ))}
               </motion.p>
               
+              {(activeProject.features || activeProject.architecture) && (
+                <button 
+                  onClick={() => setShowDetails(!showDetails)}
+                  className="text-sm font-mono text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-2 mt-2"
+                >
+                  <span className="w-4 h-px bg-blue-500/50" />
+                  {showDetails ? "Hide Architecture & Details" : "View Architecture & Details"}
+                </button>
+              )}
+
+              <AnimatePresence>
+                {showDetails && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pt-2 pb-4 space-y-6 border-t border-white/10 mt-4">
+                      {activeProject.features && (
+                        <ul className="space-y-2 text-sm text-gray-300 font-sans list-none pl-0">
+                          {activeProject.features.map((feature, idx) => (
+                            <li key={idx} className="relative pl-5 before:content-[''] before:absolute before:left-0 before:top-2 before:w-1.5 before:h-1.5 before:bg-blue-500 before:rounded-full">
+                              {feature}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {activeProject.architecture && (
+                        <div className="space-y-4">
+                          <h4 className="text-xs font-mono text-gray-500 uppercase tracking-wider">Architecture Flow</h4>
+                          <div className="flex flex-col gap-1.5 bg-black/40 border border-white/5 rounded-2xl p-5">
+                            {activeProject.architecture.map((step, idx) => (
+                              <div key={idx} className="flex flex-col items-center">
+                                <div className="px-4 py-2 bg-[#0a0a0f] rounded-xl text-xs font-mono text-blue-200 text-center w-full max-w-[280px] border border-white/10 shadow-lg relative z-10">
+                                  {step}
+                                </div>
+                                {idx < activeProject.architecture!.length - 1 && (
+                                  <div className="w-px h-5 bg-gradient-to-b from-blue-500/80 to-purple-500/80 my-0.5 relative z-0" />
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <div className="flex gap-4 pt-4">
-                 <a 
-                    href={activeProject.sourceUrl} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/20 bg-white/10 text-white font-medium hover:bg-white/20 transition-all font-mono text-sm"
-                  >
-                    <Github className="w-4 h-4" /> Source
-                  </a>
-                  <a 
-                    href={activeProject.demoUrl} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-blue-500/50 bg-blue-500/20 text-white font-medium hover:bg-blue-500/30 transition-all font-mono text-sm"
-                  >
-                    <ExternalLink className="w-4 h-4" /> Demo
-                  </a>
+                 {activeProject.sourceUrl && activeProject.sourceUrl !== "#" && (
+                   <a 
+                      href={activeProject.sourceUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/20 bg-white/10 text-white font-medium hover:bg-white/20 transition-all font-mono text-sm"
+                    >
+                      <Github className="w-4 h-4" /> Source
+                    </a>
+                 )}
+                 {activeProject.demoUrl && activeProject.demoUrl !== "#" && (
+                   <a 
+                      href={activeProject.demoUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-blue-500/50 bg-blue-500/20 text-white font-medium hover:bg-blue-500/30 transition-all font-mono text-sm"
+                    >
+                      <ExternalLink className="w-4 h-4" /> Demo
+                    </a>
+                 )}
               </div>
             </motion.div>
           </AnimatePresence>
